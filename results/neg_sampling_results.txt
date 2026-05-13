@@ -1,0 +1,49 @@
+============================================================
+PART B -- Skip-gram with Negative Sampling  Results
+============================================================
+
+[Corpus Statistics -- FULL corpus]
+  Raw sentences          : 7,478
+  Sentences after filter : 7,478
+  Tokens after preproc   : 57,216
+  Vocabulary size        : 164
+  Training pairs         : 183,996
+
+[Hyperparameters]
+  embed_dim               : 50
+  context_window          : 2
+  learning_rate           : 0.01
+  epochs                  : 10
+  neg_samples_K           : 5
+  noise_power             : 0.75
+  seed                    : 42
+  min_count               : 1
+  objective               : negative sampling binary log-loss
+  corpus_scope            : full corpus
+
+[Training Loss per Epoch]
+  Epoch     Avg NS Loss
+  ----------------------
+  1              2.2409
+  2              1.7112
+  3              1.6448
+  4              1.6298
+  5              1.6194
+  6              1.6155
+  7              1.6145
+  8              1.6120
+  9              1.6096
+  10             1.6084
+
+[Comparison: Full Softmax vs Negative Sampling]
+  Aspect               Full Softmax               Neg. Sampling
+  --------------------------------------------------------------------
+  Objective            V-way cross-entropy        K+1 binary log-loss
+  Cost per step        O(V x d)                   O(K x d)
+  W_out updates        ALL V columns              Only 1 + K columns
+  Scalability          Poor for large V           Practical for any V
+  Noise dist.          N/A                        Unigram^0.75
+  Training corpus      Subset (Part A)            Full corpus (Part B)
+
+  Key insight: for V = 164 and K = 5 this corpus achieves ~33x less
+  computation per step.  For real NLP (V = 100,000) the gain is ~20,000x.

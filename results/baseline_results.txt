@@ -1,0 +1,65 @@
+============================================================
+PART A -- Baseline Skip-gram (Full Softmax)  Results
+============================================================
+
+[Corpus Statistics]
+  Raw sentences          : 7,478
+  Sentences after filter : 1,500
+  Tokens after preproc   : 10,573
+  Vocabulary size        : 164
+  Training pairs         : 33,292
+
+[Hyperparameters]
+  embed_dim             : 50
+  context_window        : 2
+  learning_rate         : 0.01
+  epochs                : 10
+  seed                  : 42
+  min_count             : 1
+  subset_sentences      : 1500
+  objective             : full softmax cross-entropy
+
+[Training Loss per Epoch]
+  Epoch      Avg Loss
+  --------------------
+  1            4.3470
+  2            3.3277
+  3            2.9634
+  4            2.7929
+  5            2.7047
+  6            2.6642
+  7            2.6419
+  8            2.6291
+  9            2.6235
+  10           2.6188
+
+[Gradient Check Summary]
+  Result               : PASS
+  Tolerance            : 1e-05
+  Epsilon (eps)        : 1e-05
+  W_in  checks         : 50  (all embed_dim dims)
+  W_out checks         : 20
+  Max rel error W_in   : 2.66e-08
+  Max rel error W_out  : 9.56e-08
+
+[Gradient Check Details -- W_out sample (first 10)]
+  Param    Index              Analytic    Numerical    Rel Err
+  ------------------------------------------------------------
+  W_out    (0, 111)           0.000664     0.000664   9.85e-09
+  W_out    (29, 8)           -0.000228    -0.000228   2.87e-08
+  W_out    (45, 36)          -0.000388    -0.000388   1.33e-08
+  W_out    (12, 30)           0.000047     0.000047   9.56e-08
+  W_out    (16, 28)          -0.000417    -0.000417   2.60e-08
+  W_out    (17, 133)          0.000657     0.000657   1.26e-08
+  W_out    (22, 151)         -0.000243    -0.000243   2.70e-08
+  W_out    (22, 45)          -0.000224    -0.000224   7.72e-08
+  W_out    (39, 134)          0.000706     0.000706   1.96e-08
+  W_out    (43, 145)          0.000632     0.000632   2.39e-09
+
+[Why Full Softmax is Expensive]
+  At each training step the model computes scores for ALL V words
+  (s = W_out.T @ h, cost O(V x d)), sums V exponentials for the
+  normaliser, and updates ALL V columns of W_out.  With V = 100,000
+  and d = 300, each step costs ~30 M operations.  Negative Sampling
+  (Part B) reduces this to O(K x d) by updating only K+1 output
+  vectors, where K = 5, cutting cost by a factor of ~V/K = 20,000.

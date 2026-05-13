@@ -1,0 +1,121 @@
+======================================================================
+PART C -- Intrinsic Embedding Evaluation
+======================================================================
+
+──────────────────────────────────────────────────────────────────────
+C1. Cosine Similarity
+──────────────────────────────────────────────────────────────────────
+
+  [Baseline (Full Softmax)]
+  Word 1         Word 2          Cosine Sim  Interpretation
+  --------------------------------------------------------------------
+  cat            dog                 0.8359  very similar
+  cat            rabbit              0.8509  very similar
+  dog            fox                 0.8094  very similar
+  teacher        student             0.5447  related
+  doctor         nurse               0.8104  very similar
+  king           queen               0.7056  very similar
+  man            woman               0.6668  related
+  language       model               0.3247  weakly related
+  token          embedding           0.7523  very similar
+  city           village             0.7262  very similar
+  river          sea                 0.7499  very similar
+  book           library             0.4826  related
+
+  [Neg. Sampling (Full Corpus)]
+  Word 1         Word 2          Cosine Sim  Interpretation
+  --------------------------------------------------------------------
+  cat            dog                 0.8501  very similar
+  cat            rabbit              0.8733  very similar
+  dog            fox                 0.8520  very similar
+  teacher        student             0.6087  related
+  doctor         nurse               0.8470  very similar
+  king           queen               0.8510  very similar
+  man            woman               0.8099  very similar
+  language       model               0.5464  related
+  token          embedding           0.8296  very similar
+  city           village             0.8328  very similar
+  river          sea                 0.7992  very similar
+  book           library             0.5448  related
+
+  [Interpretation]
+  Animal pairs (cat/dog, cat/rabbit, dog/fox) generally show higher
+  similarity in both models because they co-occur in similar sentence
+  contexts (as subjects of comparable predicates).  Professional pairs
+  (teacher/student, doctor/nurse) also tend to be similar because the
+  corpus places them in related educational and medical contexts.
+
+  The Negative Sampling model typically produces sharper similarities
+  (higher values for related pairs, lower for unrelated ones) than the
+  baseline.  This is expected: the NS model trains on the full corpus
+  (57,216 tokens) while the baseline uses only a subset (~1,500
+  sentences), so its embeddings capture richer co-occurrence patterns.
+
+  Pairs like (language, model) and (token, embedding) may show moderate
+  similarity because NLP terminology co-occurs heavily in the corpus,
+  but the vocabulary size (164 words) limits how precisely the model
+  can separate semantic clusters.
+
+──────────────────────────────────────────────────────────────────────
+C2. Nearest Neighbours  (top-5 per query word)
+──────────────────────────────────────────────────────────────────────
+
+  [Baseline (Full Softmax)]
+  cat            ->  fox (0.860),  lion (0.859),  rabbit (0.851),  tiger (0.845),  dog (0.836)
+  dog            ->  cat (0.836),  rabbit (0.825),  tiger (0.810),  fox (0.809),  lion (0.806)
+  teacher        ->  scientist (0.703),  engineer (0.692),  doctor (0.665),  manager (0.612),  artist (0.597)
+  student        ->  engineer (0.697),  scientist (0.683),  nurse (0.659),  manager (0.548),  researcher (0.546)
+  doctor         ->  manager (0.863),  writer (0.861),  artist (0.848),  nurse (0.810),  car (0.726)
+  nurse          ->  doctor (0.810),  writer (0.784),  manager (0.783),  artist (0.774),  bus (0.723)
+  king           ->  man (0.968),  car (0.961),  boy (0.958),  river (0.727),  doctor (0.713)
+  queen          ->  woman (0.971),  bus (0.963),  girl (0.962),  sea (0.834),  nurse (0.722)
+  language       ->  natural (0.590),  python (0.584),  vector (0.563),  token (0.558),  network (0.549)
+  model          ->  embedding (0.640),  of (0.543),  network (0.518),  system (0.508),  algorithm (0.507)
+  embedding      ->  token (0.752),  network (0.735),  algorithm (0.734),  computer (0.734),  system (0.733)
+  city           ->  village (0.726),  busy (0.682),  hospital (0.679),  station (0.677),  market (0.661)
+  river          ->  sea (0.750),  wind (0.735),  car (0.732),  king (0.727),  tree (0.723)
+
+  [Neg. Sampling (Full Corpus)]
+  cat            ->  lion (0.888),  tiger (0.885),  fox (0.879),  rabbit (0.873),  dog (0.850)
+  dog            ->  rabbit (0.879),  lion (0.867),  tiger (0.865),  fox (0.852),  cat (0.850)
+  teacher        ->  doctor (0.758),  scientist (0.747),  engineer (0.745),  manager (0.712),  writer (0.694)
+  student        ->  nurse (0.797),  scientist (0.766),  engineer (0.762),  writer (0.696),  manager (0.686)
+  doctor         ->  artist (0.899),  manager (0.899),  writer (0.896),  nurse (0.847),  teacher (0.758)
+  nurse          ->  doctor (0.847),  writer (0.846),  manager (0.828),  artist (0.821),  student (0.797)
+  king           ->  man (0.989),  boy (0.983),  queen (0.851),  girl (0.842),  car (0.835)
+  queen          ->  girl (0.984),  woman (0.982),  king (0.851),  bus (0.839),  man (0.833)
+  language       ->  natural (0.719),  algorithm (0.661),  network (0.658),  token (0.651),  system (0.650)
+  model          ->  embedding (0.717),  lesson (0.686),  plan (0.686),  project (0.682),  idea (0.674)
+  embedding      ->  system (0.831),  token (0.830),  vector (0.819),  algorithm (0.818),  computer (0.813)
+  city           ->  village (0.833),  library (0.814),  office (0.801),  market (0.799),  hospital (0.783)
+  river          ->  field (0.922),  forest (0.910),  sea (0.799),  car (0.780),  wind (0.779)
+
+  [Interpretation]
+  Meaningful neighbours:
+  Words like 'cat', 'dog', 'rabbit', 'fox' consistently cluster
+  together because they appear as grammatical subjects/objects in
+  similar sentence frames (e.g. 'the cat/dog/rabbit ran').  This
+  reflects genuine semantic similarity captured via co-occurrence.
+  Similarly, 'teacher', 'student', 'doctor', 'nurse' form a coherent
+  professional cluster, and 'language', 'model', 'embedding', 'token'
+  cluster together as NLP terminology.
+
+  Less meaningful neighbours:
+  High-frequency function-like words (e.g. common nouns that appear
+  in many contexts) may appear as neighbours for unrelated query words
+  simply because they co-occur with almost everything.  This is a
+  frequency bias effect: very frequent words have embeddings pulled
+  toward the centre of the embedding space, making them spuriously
+  similar to many queries.
+
+  Corpus size and bias effects:
+  - Small corpus (164-word vocabulary, ~57k tokens): many word pairs
+    share context windows by chance rather than semantic relatedness.
+  - Local co-occurrence: Skip-gram only sees words within a window of
+    2, so syntactic neighbours (words nearby in sentences) dominate
+    over document-level topic similarity.
+  - Frequency effects: rare words have fewer training updates and
+    therefore noisier embeddings; their nearest neighbours are less
+    reliable.
+  - The NS model's neighbours are generally sharper because it trains
+    on the full corpus, providing more co-occurrence signal per word.
